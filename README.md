@@ -144,11 +144,26 @@ python local_server.py
 
 后端状态查询遇到连接失败会重试一次；“重新检测”和人机验证的“再测一次”会重新检查后端。状态查询失败时，Radar 和验证码仍会尝试各自接口，连接失败按实际错误显示。Google 脚本加载、初始化、执行和服务端校验均有超时，失败后保留重试按钮；只有后端明确返回缺少密钥时才显示“未配置”。
 
+## 部署到 Vercel
+
+根目录的 `vercel.json` 让 Vercel 按静态站点发布，发布内容与 Deploy Pages 相同。在 Vercel 导入仓库即可，Framework、Build、Output 等设置保持默认，由 `vercel.json` 覆盖：
+
+- 选择 Other 预设并跳过依赖安装。构建时把 `index.html`、`privacy.html`、`styles.css`、`config.js`、`favicon.svg`、`src/`、`downloads/` 复制到 `vercel-site/`，只发布这个目录；本机查询服务、扩展源码、文档和 `tests/` 不会上线。站点根目录新增文件时，要同时改 `vercel.json` 的 `buildCommand` 和 `deploy-page.yml` 的复制清单。
+- `git.deploymentEnabled` 设为 `false`，push、合并和 PR 都不会自动部署，与 Deploy Pages 一致。要发布时，在 Vercel 项目的 Deployments 页点 Create Deployment，填写 `master` 或 commit SHA；也可以在本地运行 `vercel deploy --prod`。如果想推送即部署，删除 `vercel.json` 里的 `git` 一项。
+
+新域名要在以下几处放行后，才能用上完整功能：
+
+- **线上后端**：CORS 只放行 GitHub Pages 和本地 4187 端口。在 Vercel 域名上，凡是经后端的请求（需要服务端 key 的来源、Radar、网页补全、人机验证的服务端校验、共享人数）都会被浏览器拦截，按失败显示。需要后端维护者把这个域名加入放行列表。
+- **Turnstile 与 reCAPTCHA**：两个 site key 都要登记这个域名，否则人机验证会提示域名未登记，本项不计分。
+- **浏览器扩展**：`content_scripts.matches` 只包含 GitHub Pages 和本地地址，扩展在 Vercel 域名上不会连接页面。要支持新域名，需要改 manifest 并发布新版扩展。
+
+浏览器直接发出的请求不经过后端，不受上面这些放行的影响，包括出口识别、页面直连的公开来源、DNS 黑名单和评分。
+
 ## 架构
 
 | 组件 | 位置 | 上线方式 |
 | --- | --- | --- |
-| 网站 | 仓库根目录，GitHub Pages | 维护者手动运行 Deploy Pages，发布选定的 `master` commit |
+| 网站 | 仓库根目录，GitHub Pages；也可用 `vercel.json` 发布到 Vercel | 维护者手动运行 Deploy Pages，发布选定的 `master` commit；Vercel 同样只手动创建部署 |
 | 浏览器扩展 | `browser-helper/`，打包到 `downloads/` 与各浏览器商店 | 访客从商店或离线 ZIP 安装 |
 | 本机查询服务 | `local_server.py`、`provider_pages.py` | 只在本地运行 |
 | 线上后端 | 单独维护，不在这个仓库 | 由维护者部署；页面通过 `config.js` 里的公开地址调用 |

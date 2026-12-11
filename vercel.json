@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "rm -rf vercel-site && mkdir vercel-site && cp config.js favicon.svg index.html privacy.html styles.css vercel-site/ && cp -R src downloads vercel-site/",
+  "outputDirectory": "vercel-site",
+  "git": {
+    "deploymentEnabled": false
+  }
+}
