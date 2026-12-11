@@ -64,7 +64,7 @@ Issue 写清目标、范围、实际入口、完成条件和依赖；直接来�
 
 CodeQL 的请求体在 [codeql-default-setup.json](../.github/codeql-default-setup.json)，管理员使用 `gh api --method PATCH repos/BlackSlience-Reaper/egress-observatory/code-scanning/default-setup --input .github/codeql-default-setup.json` 应用。首次配置会建立实际扫描任务；运行入口和发现的缺陷在仓库 Security 页查看。
 
-Pages 的设置请求体在 [pages.json](../.github/pages.json)，管理员使用 `gh api --method PUT repos/BlackSlience-Reaper/egress-observatory/pages --input .github/pages.json` 将发布源设为 GitHub Actions。部署工作流仅监听 `workflow_dispatch`，没有 push、PR 或定时触发器。
+Pages 的设置请求体在 [pages.json](../.github/pages.json)，管理员使用 `gh api --method PUT repos/BlackSlience-Reaper/egress-observatory/pages --input .github/pages.json` 将发布源设为 GitHub Actions。仓库还没有启用 Pages 时（例如新建的 fork），PUT 无法修改不存在的站点，改用 `--method POST` 创建，请求体相同。部署工作流仅监听 `workflow_dispatch`，没有 push、PR 或定时触发器。
 
 合并前记录实际入口证据和未观察范围；合并后网页继续使用上一次部署。维护者主动运行 Deploy Pages 后，再从部署记录与公开页面核实发布结果。需要回退时从最新 `master` 创建修复分支，对目标提交执行 `git revert <SHA>`，通过 PR 恢复，待维护者主动部署后再观察页面；保留远程历史。
 
